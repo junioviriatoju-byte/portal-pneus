@@ -1,0 +1,391 @@
+\
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestão de Pneus - Inspeções</title>
+
+    <style>
+        /* ====== ESTILO GERAL ====== */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6fc;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0d47a1; /* azul royal */
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .subtitulo-meta {
+            text-align: center;
+            color: #333;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .subtitulo-meta strong {
+            color: #0d47a1;
+        }
+
+        /* ====== NAV TABS ====== */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .nav-btn.ativo {
+            background-color: #0d47a1;
+            color: #fff;
+        }
+
+        /* ====== CARDS ====== */
+        .card {
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.12);
+            margin-bottom: 18px;
+            border-left: 6px solid #0d47a1;
+        }
+
+        .titulo-setor {
+            color: #0d47a1;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 6px;
+            color: #0d47a1;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #b5c7e3;
+            margin-top: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .badge-posicao {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .badge-traseiro {
+            background-color: #fff3cd;
+            color: #b38700;
+        }
+
+        .badge-estepe {
+            background-color: #e8eaf6;
+            color: #1a237e;
+        }
+
+        /* ====== FILTROS ====== */
+        .filtro-placa {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .filtro-placa input {
+            max-width: 220px;
+        }
+
+        .filtro-placa select {
+            max-width: 160px;
+        }
+
+        .botao-filtrar,
+        .botao-salvar,
+        .botao-exportar {
+            background-color: #0d47a1;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .botao-filtrar:hover,
+        .botao-salvar:hover,
+        .botao-exportar:hover {
+            background-color: #003c8c;
+        }
+
+        .info-resultado {
+            font-size: 12px;
+            color: #555;
+            margin-top: 4px;
+        }
+
+        .acao-pneu {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #0d47a1;
+        }
+
+        .acao-pneu.alerta {
+            color: #c62828;
+        }
+
+        /* ====== TABELAS ====== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        table th, table td {
+            border: 1px solid #d0d7e6;
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        table th {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f7f9ff;
+        }
+
+        .texto-centro {
+            text-align: center;
+        }
+
+        /* ====== SEÇÕES ====== */
+        section {
+            display: none;
+        }
+
+        section.ativo {
+            display: block;
+        }
+
+        @media (max-width: 900px) {
+            .grid-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .campo-outro {
+            display: none;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>GESTÃO DE PNEUS</h1>
+    <div class="subtitulo-meta">
+        <strong>Meta:</strong> todas as placas cadastradas devem ser inspecionadas no mínimo
+        <strong>1 vez por mês</strong>, com aderência controlada por operação.
+    </div>
+
+    <!-- NAV -->
+    <div class="nav-tabs">
+        <button class="nav-btn ativo" onclick="mudarPagina('lancamento', this)">Lançamento de Inspeção</button>
+        <button class="nav-btn" onclick="mudarPagina('aderencia', this)">Aderência por Operação</button>
+        <button class="nav-btn" onclick="mudarPagina('acoes', this)">Ações Necessárias</button>
+    </div>
+
+    <!-- ========== PÁGINA 1: LANÇAMENTO ========== -->
+    <section id="sec-lancamento" class="ativo">
+        <!-- FILTRO DE PLACA / OPERAÇÃO -->
+        <div class="card">
+            <div class="titulo-setor">Filtro de Placa / Operação</div>
+            <div class="filtro-placa">
+                <input type="text" id="filtroPlaca" placeholder="Digite parte da placa..." />
+                <select id="filtroOperacao">
+                    <option value="">Todas operações</option>
+                    <option value="SMG01">SMG01</option>
+                    <option value="SMG08">SMG08</option>
+                    <option value="SMG09">SMG09</option>
+                    <option value="SMG15">SMG15</option>
+                </select>
+                <button class="botao-filtrar" type="button" onclick="filtrarPlaca()">Filtrar</button>
+                <button class="botao-filtrar" type="button" onclick="limparFiltro()">Limpar</button>
+            </div>
+            <div class="info-resultado" id="infoResultado"></div>
+        </div>
+
+        <!-- DADOS DO VEÍCULO -->
+        <div class="card">
+            <div class="titulo-setor">Dados do Veículo</div>
+            <div class="grid-2">
+                <div>
+                    <label for="placaSelect">Placa / Veículo</label>
+                    <select id="placaSelect"></select>
+                </div>
+                <div>
+                    <label for="filial">Filial / Operação</label>
+                    <input type="text" id="filial" placeholder="Será preenchido automaticamente pela placa" />
+                </div>
+                <div>
+                    <label for="data">Data</label>
+                    <input type="date" id="data" />
+                </div>
+                <div>
+                    <label for="kmAtual">KM Atual</label>
+                    <input type="number" id="kmAtual" placeholder="Ex: 125000" />
+                </div>
+                <div>
+                    <label for="pressaoRec">Pressão Recomendada (PSI)</label>
+                    <input type="number" id="pressaoRec" placeholder="Ex: 32, 34..." />
+                </div>
+                <div>
+                    <label for="obsGerais">Observações Gerais</label>
+                    <textarea id="obsGerais" placeholder="Observações da inspeção (opcional)"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGRAS DE AÇÃO -->
+        <div class="card">
+            <div class="titulo-setor">Regras Automáticas de Ação</div>
+            <ul style="font-size: 13px; color:#333; padding-left:18px; margin-top:0;">
+                <li>Pressão <strong>abaixo de 30 psi</strong>: calibrar imediatamente.</li>
+                <li>Pressão <strong>acima de 38 psi</strong>: ajustar para faixa recomendada.</li>
+                <li><strong>Sulco menor que 2,5 mm</strong>: remoção imediata do pneu para substituição/análise.</li>
+                <li>Regras válidas para todos os pneus, incluindo o <strong>estepe</strong>.</li>
+            </ul>
+        </div>
+
+        <!-- PNEUS -->
+        <div class="card">
+            <div class="titulo-setor">Pneus em Inspeção (inclui Estepe)</div>
+
+            <div class="grid-4">
+                <!-- D.E -->
+                <div class="pneu-card" data-pneu="DE">
+                    <span class="badge-posicao">D.E - Dianteiro Esquerdo</span>
+                    <label>Marca</label>
+                    <select class="marca-select">
+                        <option value="">Selecione</option>
+                    </select>
+
+                    <label>Marca (se OUTROS)</label>
+                    <input type="text" class="marca-outro campo-outro" placeholder="Digite a marca" />
+
+                    <label>Modelo / Tipo</label>
+                    <select class="modelo-select">
+                        <option value="">Selecione a marca primeiro</option>
+                    </select>
+
+                    <label>Modelo (se OUTROS)</label>
+                    <input type="text" class="modelo-outro campo-outro" placeholder="Digite o modelo/tipo" />
+
+                    <label>DOT (manual)</label>
+                    <input type="text" placeholder="Ex: 3423" />
+
+                    <label>Sulco (mm)</label>
+                    <input type="number" step="0.1" class="sulco-input" placeholder="Ex: 12.5" />
+
+                    <label>Pressão Medida (PSI)</label>
+                    <input type="number" class="pressao-input" placeholder="Ex: 32" />
+
+                    <label>Avaria</label>
+                    <select>
+                        <option>Sem avaria</option>
+                        <option>Corte lateral</option>
+                        <option>Bolha</option>
+                        <option>Impacto</option>
+                        <option>Outro</option>
+                    </select>
+
+                    <label>LIP (opcional)</label>
+                    <input type="text" placeholder="Localização interna pneu" />
+
+                    <div class="acao-pneu"></div>
+                </div>
+
+                <!-- D.D -->
+                <div class="pneu-card" data-pneu="DD">
+                    <span class="badge-posicao">D.D - Dianteiro Direito</span>
+                    <label>Marca</label>
+                    <select class="marca-select">
+                        <option value="">Selecione</option>
+                    </select>
+
+                    <label>Marca (se OUTROS)</label>
+                    <input type="text" class="marca-outro campo-outro" placeholder="Digite a marca" />
+
+                    <label>Modelo / Tipo</label>
+                    <select class="modelo-select">
+                        <option value="">Selecione a marca primeiro</option>
+                    </select>
+
+... (truncated for brevity) ...
